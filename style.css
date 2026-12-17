@@ -28,7 +28,7 @@ body {
 
 .container {
   width: 100%;
-  height: 100%;
+  height: calc(100% - 60px);
   margin-top: 60px;
 
   overflow-y: scroll;
@@ -154,6 +154,7 @@ body {
 
   /* Container hoeft niet meer ruimte voor navbar te reserveren */
   .container {
+    height: 100%;
     margin-top: 0;
   }
 
@@ -172,7 +173,7 @@ section {
   justify-content: center;
   text-align: center;
   width: 100%;
-  min-height: 100vh;
+  min-height: calc(100vh - 60px);
   scroll-snap-align: start;
   padding: 5rem 1rem 3rem;
 }
@@ -597,7 +598,7 @@ tr.gesloten td {
   margin-bottom: 0.6rem;
 }
 
-#contactType a {
+#contactType a:not(.whatsapp-knop) {
   color: var(--kleur-accent);
   text-decoration: none;
 }
@@ -1029,6 +1030,11 @@ tr.vandaag td {
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
+/* Anders opent de pagina 28px te laag: scroll-snap lijnt uit op de verschoven sectie */
+#home[data-animate] {
+  transform: none;
+}
+
 [data-animate].zichtbaar {
   opacity: 1;
   transform: translateY(0);
@@ -1215,6 +1221,7 @@ tr.vandaag td {
 
   /* Secties: padding iets kleiner op mobiel */
   section {
+    min-height: 100vh;
     padding: 4.5rem 1rem 2.5rem;
   }
 
@@ -1316,11 +1323,105 @@ tr.vandaag td {
 .kerst-fitting     { fill: #1b2415; }
 .kerst-glas        { fill: #ffe0a3; }
 .kerst-haak        { fill: #8c7a5c; }
-.kerst-leer        { fill: #7b4a24; }
+.kerst-leer        { fill: #8f5a2c; }
+.schoen-donker     { fill: #6d4120; }
+.schoen-tong       { fill: #4f2e15; }
+.schoen-glans      { fill: none; stroke: #c48a52; stroke-width: 1.6; stroke-linecap: round; opacity: 0.7; }
+.schoen-rand       { fill: none; stroke: #c9a06a; stroke-width: 1; stroke-dasharray: 2 1.5; }
 .kerst-zool        { fill: #2a180a; }
 .kerst-stik        { fill: none; stroke: #b98349; stroke-width: 1; stroke-dasharray: 2.5 2; }
 .kerst-veter       { fill: none; stroke: #e6d8b8; stroke-width: 1.4; stroke-linecap: round; }
 .kerst-ijzer       { fill: none; stroke: #a9adad; stroke-width: 2.6; stroke-linecap: round; }
+
+.kerst-lamp        { pointer-events: auto; cursor: pointer; }
+.kerst-gloed, .kerst-glas, .kerst-etalage::before { transition: opacity 0.5s ease, fill 0.5s ease; }
+.lampjes-uit .kerst-gloed, .lampjes-uit .kerst-etalage::before { opacity: 0; }
+.lampjes-uit .kerst-glas { fill: #6d5c40; }
+
+/* Trekkoord voor de lampjes */
+.kerst-koord {
+  position: absolute;
+  top: 10px;
+  left: 21%;
+  width: 40px;
+  height: 104px;
+  transform: translateX(-50%);
+  background: linear-gradient(#e6d8b8, #e6d8b8) center top / 1.5px 84px no-repeat;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.kerst-koord::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 11px;
+  height: 18px;
+  transform: translateX(-50%);
+  border-radius: 5px 5px 7px 7px;
+  background: linear-gradient(90deg, #d0a066, #94642f);
+}
+
+.kerst-koord:active { transform: translate(-50%, 7px); }
+
+.kerst-groet {
+  color: #e9c27c;
+  font: italic 1.2rem Georgia, 'Times New Roman', serif;
+}
+
+.kerst-krans {
+  position: relative;
+  line-height: 0;
+}
+
+.kerst-krans__tak {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 200px;
+  transform: translate(-50%, -50%);
+  margin-top: -0.1rem;
+  pointer-events: none;
+}
+
+.kerst-naald       { fill: none; stroke-width: 1.5; stroke-linecap: round; }
+.kerst-naald--0    { stroke: #2c4a2c; }
+.kerst-naald--1    { stroke: #3f6338; }
+.kerst-naald--2    { stroke: #5d8350; }
+
+.kerst-tak         { width: 220px; margin-bottom: 0.3rem; line-height: 0; pointer-events: none; }
+#contact .kerst-tak { margin-left: auto; margin-right: auto; }
+
+.kerst-kader       { position: relative; }
+.kerst-sneeuw      { position: absolute; top: -17px; left: 0; pointer-events: none; }
+.kerst-vlok        { fill: #e4e7e4; }
+.kerst-pegel       { fill: #cfdde2; opacity: 0.75; }
+
+.kerst-etalage {
+  position: fixed;
+  inset: 60px 0 0;
+  pointer-events: none;
+}
+
+.kerst-etalage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 48% 62% at 50% 30%, rgba(255, 166, 64, 0.24), transparent);
+}
+
+.kerst-etalage canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+#contact           { position: relative; padding-bottom: 6.5rem; }
+.kerst-stoep       { position: absolute; left: 0; bottom: 0; height: 80px; overflow: hidden; line-height: 0; pointer-events: none; }
+.kerst-poot        { fill: #9aa5a8; opacity: 0; transform: scale(0.4); transition: opacity 0.25s ease, transform 0.25s ease; }
+.kerst-stoep--gezien .kerst-poot { opacity: 1; transform: none; }
 
 .kerst-lamp--flikkert {
   animation: kerst-flikker 5s ease-in-out infinite;
@@ -1335,33 +1436,137 @@ tr.vandaag td {
   .kerst-lamp--flikkert { animation: none; }
 }
 
+.slee {
+  position: fixed;
+  left: 0;
+  bottom: 4px;
+  width: 270px;
+  z-index: 490;
+  pointer-events: none;
+  visibility: hidden;
+  transform-origin: 25% 95%;
+}
+
+.slee.rijdt        { visibility: visible; }
+.slee svg          { display: block; overflow: visible; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5)); }
+.slee-hout         { fill: #7c2320; stroke: #4c1210; stroke-width: 2; }
+.slee-bies         { fill: none; stroke: var(--kleur-accent); stroke-width: 1.8; stroke-linecap: round; }
+.slee-naam         { fill: #f3dfae; font: italic bold 24px Georgia, 'Times New Roman', serif; }
+.slee-poot         { fill: none; stroke: #5d3818; stroke-width: 6; stroke-linecap: round; }
+.slee-ijzer        { fill: none; stroke: #a9adad; stroke-width: 4; stroke-linecap: round; }
+.slee-pakje        { fill: #b58a57; }
+.slee-sjaal        { fill: #1f6f78; }
+.slee-sjaal--punt  { fill: #1b636c; }
+.slee-bril         { transform-origin: 162px 27px; }
+.bril-band         { fill: #3d2412; }
+.bril-band--l      { transform-origin: 142px 27px; }
+.bril-band--r      { transform-origin: 182px 27px; }
+.bril-leer         { fill: #6b4022; stroke: #3d2412; stroke-width: 0.8; }
+.bril-glas         { fill: rgba(244, 178, 74, 0.38); stroke: #d3a354; stroke-width: 2; }
+.bril-glans        { fill: none; stroke: #fff6df; stroke-width: 1.5; stroke-linecap: round; opacity: 0.85; }
+.slee-knoop        { fill: #26808a; }
+.slee-plooi        { fill: none; stroke: #134b52; stroke-width: 1.2; stroke-linecap: round; }
+.slee-streep       { fill: #e6d8b8; }
+.slee-franje       { fill: none; stroke: #26808a; stroke-width: 1.5; stroke-linecap: round; }
+.slee-sneeuw       { fill: #f2f4f2; }
+.slee-sneeuw circle { opacity: 0; }
+
+.rijdt .slee-wieg         { animation: slee-hobbel 0.55s ease-in-out infinite alternate; }
+.rijdt .slee-sneeuw circle { animation: slee-stuif 0.7s ease-out infinite; }
+.slee-sneeuw circle:nth-child(2) { animation-delay: -0.2s; }
+.slee-sneeuw circle:nth-child(3) { animation-delay: -0.4s; }
+.slee-sneeuw circle:nth-child(4) { animation-delay: -0.55s; }
+
+@keyframes slee-hobbel {
+  to { transform: translateY(-2px); }
+}
+
+@keyframes slee-stuif {
+  from { opacity: 0.85; transform: none; }
+  to   { opacity: 0; transform: translate(-34px, -20px); }
+}
+
+@media only screen and (max-width: 800px) {
+  .slee              { width: 190px; }
+  .kerst-koord       { left: 74%; top: 6px; height: 74px; background-size: 1.5px 54px; }
+  .kerst-krans__tak  { width: 158px; }
+  .kerst-groet       { font-size: 1.05rem; }
+  .kerst-etalage     { top: 0; }
+  .kerst-stoep       { bottom: -60px; height: 160px; }
+  #contact           { overflow: hidden; padding-bottom: 6.5rem; }
+}
+
 /* ── Taalkeuze ── */
 
 .taalkeuze {
-  display: flex;
-  align-items: center;
-  gap: 0.2em;
+  position: relative;
 }
 
-.taalkeuze button {
-  padding: 0.25em 0.4em;
+.taalkeuze summary {
+  list-style: none;
+  color: var(--kleur-tekst);
+  font-size: 0.9rem;
+  line-height: 1.7rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.taalkeuze summary::-webkit-details-marker { display: none; }
+
+.taalkeuze summary::after {
+  content: '';
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  margin-left: 0.55em;
+  border: solid var(--kleur-accent);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-0.2em) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.taalkeuze[open] summary::after {
+  transform: translateY(0.05em) rotate(225deg);
+}
+
+.taalkeuze summary:hover,
+.taalkeuze[open] summary {
+  color: var(--kleur-accent);
+}
+
+/* Sluit aan op de onderrand van de navbar */
+.taalkeuze-lijst {
+  position: absolute;
+  top: calc(100% + 17px);
+  right: -1em;
+  min-width: 9.5em;
+  padding: 0.35rem 0;
+  background: rgba(20, 10, 2, 0.97);
+  border: 1px solid var(--kleur-rand);
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+}
+
+.taalkeuze-lijst button {
+  display: block;
+  width: 100%;
+  padding: 0.5em 1.1em;
   background: none;
   border: none;
   color: var(--kleur-tekst);
   font: inherit;
-  font-size: 0.8rem;
-  opacity: 0.65;
+  font-size: 0.9rem;
+  text-align: left;
   cursor: pointer;
 }
 
-.taalkeuze button:hover,
-.taalkeuze button[aria-pressed="true"] {
+.taalkeuze-lijst button:hover,
+.taalkeuze-lijst button[aria-pressed="true"] {
   color: var(--kleur-accent);
-  opacity: 1;
 }
 
-.taalkeuze button[aria-pressed="true"] {
-  font-weight: bold;
+.taalkeuze-lijst button:hover {
+  background: rgba(200, 145, 58, 0.12);
 }
 
 @media only screen and (min-width: 801px) and (max-width: 1150px) {
@@ -1370,5 +1575,16 @@ tr.vandaag td {
 }
 
 @media only screen and (max-width: 800px) {
-  .taalkeuze button    { padding: 0.5em 0.6em; font-size: 1rem; }
+  .taalkeuze summary   { font-size: 1rem; }
+
+  .taalkeuze-lijst {
+    position: static;
+    margin-top: 0.4rem;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  .taalkeuze-lijst button { padding: 0.45em 0.8em; font-size: 1rem; }
 }

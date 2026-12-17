@@ -28,6 +28,10 @@ const VERTALINGEN = {
     'Erkend door Stichting Schoenmakersgilde': ['Recognised by the Dutch shoe repairers’ guild', 'Anerkannt von der niederländischen Schuhmachergilde', 'Uznany przez holenderski cech szewców'],
     'Erkend lid': ['Recognised member', 'Anerkanntes Mitglied', 'Członek cechu'],
 
+    // Kerst (zie kerst.js)
+    'Fijne kerst namens Jane, Koen en Yuki': ['Merry Christmas from Jane, Koen and Yuki', 'Frohe Weihnachten von Jane, Koen und Yuki', 'Wesołych Świąt życzą Jane, Koen i Yuki'],
+    'Lampjes aan of uit': ['Turn the lights on or off', 'Lichter an- oder ausschalten', 'Włącz lub wyłącz lampki'],
+
     // Bel-popup
     'Even een tip!': ['A quick tip!', 'Ein kleiner Tipp!', 'Mała wskazówka!'],
     'Een WhatsAppje is echt makkelijker — soms horen we de telefoon niet!': [
@@ -182,6 +186,7 @@ const VERTALINGEN = {
     'Hallo, ik heb een vraag over mijn schoenen!': ['Hello, I have a question about my shoes!', 'Hallo, ich habe eine Frage zu meinen Schuhen!', 'Dzień dobry, mam pytanie o moje buty!'],
 };
 
+const taalkeuze = document.querySelector('.taalkeuze');
 let taal = localStorage.getItem('taal') || 'nl';
 
 function t(tekst, waarden = {}) {
@@ -214,12 +219,16 @@ function zetTaal(nieuw) {
     localStorage.setItem('taal', taal);
     document.documentElement.lang = taal;
     teVertalen.forEach(({ kern, zet }) => zet(t(kern.replace(/\s+/g, ' '))));
-    document.querySelectorAll('.taalkeuze button').forEach(knop =>
-        knop.setAttribute('aria-pressed', knop.lang === taal));
+    taalkeuze.querySelector('summary').textContent = taal.toUpperCase();
+    taalkeuze.querySelectorAll('button').forEach(knop => knop.setAttribute('aria-pressed', knop.lang === taal));
     document.dispatchEvent(new Event('taalwissel'));
 }
 
-document.querySelectorAll('.taalkeuze button').forEach(knop =>
-    knop.addEventListener('click', () => zetTaal(knop.lang)));
+taalkeuze.querySelectorAll('button').forEach(knop => knop.addEventListener('click', () => {
+    zetTaal(knop.lang);
+    taalkeuze.open = false;
+}));
+document.addEventListener('click', e => { if (!taalkeuze.contains(e.target)) taalkeuze.open = false; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') taalkeuze.open = false; });
 
 zetTaal(taal);
