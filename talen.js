@@ -30,6 +30,10 @@ const VERTALINGEN = {
 
     // Kerst (zie kerst.js)
     'Fijne kerst namens Jane, Koen en Yuki': ['Merry Christmas from Jane, Koen and Yuki', 'Frohe Weihnachten von Jane, Koen und Yuki', 'Wesołych Świąt życzą Jane, Koen i Yuki'],
+    'Een fijne jaarwisseling namens Jane, Koen en Yuki': ['Wishing you a happy New Year, from Jane, Koen and Yuki', 'Einen guten Rutsch wünschen Jane, Koen und Yuki', 'Udanego sylwestra życzą Jane, Koen i Yuki'],
+    'De beste wensen namens Jane, Koen en Yuki': ['Best wishes from Jane, Koen and Yuki', 'Die besten Wünsche von Jane, Koen und Yuki', 'Najlepsze życzenia od Jane, Koena i Yuki'],
+    'Nog {tijd} tot {jaar}': ['{tijd} until {jaar}', 'Noch {tijd} bis {jaar}', 'Jeszcze {tijd} do {jaar} roku'],
+    'Gelukkig {jaar}!': ['Happy {jaar}!', 'Frohes neues Jahr {jaar}!', 'Szczęśliwego Nowego Roku {jaar}!'],
     'Lampjes aan of uit': ['Turn the lights on or off', 'Lichter an- oder ausschalten', 'Włącz lub wyłącz lampki'],
 
     // Bel-popup

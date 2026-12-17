@@ -1367,6 +1367,7 @@ tr.vandaag td {
 .kerst-koord:active { transform: translate(-50%, 7px); }
 
 .kerst-groet {
+  text-wrap: balance;
   color: #e9c27c;
   font: italic 1.2rem Georgia, 'Times New Roman', serif;
 }
@@ -1433,7 +1434,7 @@ tr.vandaag td {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kerst-lamp--flikkert { animation: none; }
+  .kerst-lamp--flikkert, .kerst-label { animation: none; }
 }
 
 .slee {
@@ -1477,6 +1478,66 @@ tr.vandaag td {
 .slee-sneeuw circle:nth-child(3) { animation-delay: -0.4s; }
 .slee-sneeuw circle:nth-child(4) { animation-delay: -0.55s; }
 
+/* ── Oud en nieuw ── */
+
+.kerst-label       { animation: label-zwaai 4.5s ease-in-out infinite alternate; }
+.label-oog         { fill: #1e1208; stroke: #d3a354; stroke-width: 2; }
+.label-jaar        { fill: #f3dfae; font: italic bold 18px Georgia, 'Times New Roman', serif; }
+.wimpel-stik       { fill: none; stroke: #f3dfae; stroke-width: 0.8; stroke-dasharray: 2 1.5; opacity: 0.75; }
+
+.kerst-klok {
+  color: var(--kleur-accent);
+  font: bold 1.35rem Georgia, 'Times New Roman', serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.kerst-confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 480;
+  pointer-events: none;
+}
+
+.slee--kraam       { width: 240px; }
+.kraam-naam        { font-size: 18px; }
+.kraam-paal        { fill: none; stroke: #5d3818; stroke-width: 7; }
+.kraam-hout        { fill: #7b4a24; stroke: #3d2412; stroke-width: 1.5; }
+.kraam-naad        { fill: none; stroke: #5d3818; stroke-width: 1.5; }
+.kraam-blad        { fill: #a06a38; stroke: #3d2412; stroke-width: 1.2; }
+.kraam-luifel      { fill: #a3302a; stroke: #4c1210; stroke-width: 1; }
+.kraam-luifel--licht { fill: #f0e4c8; }
+.kraam-lampje      { fill: #ffe0a3; filter: drop-shadow(0 0 4px #ffb040); }
+.kraam-zak         { fill: #e6d8b8; stroke: #b89f72; stroke-width: 1; }
+.kraam-wiel        { fill: none; stroke: #a9713b; stroke-width: 3.5; }
+.kraam-damp        { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
+.kraam-damp path   { opacity: 0; }
+.bol-deeg          { fill: #b06a2a; stroke: #7a4316; stroke-width: 1; }
+.bol-krent         { fill: none; stroke: #3d1f0c; stroke-width: 2; stroke-linecap: round; }
+.bol-suiker        { fill: #fbf7ee; opacity: 0.92; }
+.muts-stof         { fill: #f6f2e9; stroke: #c9c1b0; stroke-width: 1; }
+.muts-plooi        { fill: none; stroke: #cfc7b6; stroke-width: 1.2; stroke-linecap: round; }
+.muts-band         { fill: #fffdf7; stroke: #c9c1b0; stroke-width: 1; }
+.kraam-vliegbol, .kraam-suiker, .kraam-pof { opacity: 0; }
+.kraam-suiker, .kraam-pof { fill: #fffdf7; }
+.kraam-pof         { transform-origin: 163px 44px; }
+
+.rijdt .kraam-damp path   { animation: kraam-damp 2.4s ease-out infinite; }
+.kraam-damp path:nth-child(2) { animation-delay: -0.8s; }
+.kraam-damp path:nth-child(3) { animation-delay: -1.6s; }
+
+@keyframes kraam-damp {
+  0%   { opacity: 0; transform: translateY(10px); }
+  35%  { opacity: 0.5; }
+  100% { opacity: 0; transform: translateY(-16px); }
+}
+
+@keyframes label-zwaai {
+  from { transform: rotate(-3deg); }
+  to   { transform: rotate(3deg); }
+}
+
 @keyframes slee-hobbel {
   to { transform: translateY(-2px); }
 }
@@ -1488,6 +1549,8 @@ tr.vandaag td {
 
 @media only screen and (max-width: 800px) {
   .slee              { width: 190px; }
+  .slee--kraam       { width: 175px; }
+  .kerst-klok        { font-size: 1.15rem; }
   .kerst-koord       { left: 74%; top: 6px; height: 74px; background-size: 1.5px 54px; }
   .kerst-krans__tak  { width: 158px; }
   .kerst-groet       { font-size: 1.05rem; }

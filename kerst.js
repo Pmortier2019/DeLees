@@ -1,6 +1,14 @@
-// Kerstversiering: verdwijnt vanzelf na tweede kerstdag.
+// Versiering, elk jaar vanzelf:
+//   6 t/m 26 december        kerst, met de Yuki Express
+//   27 december t/m 1 januari  oud en nieuw, met Yuki's oliebollenkraam
 (function () {
-    if (new Date() >= new Date(2026, 11, 27)) return;
+    const vandaag = new Date();
+    const december = vandaag.getMonth() === 11, dag = vandaag.getDate();
+    const isNieuwjaarsdag = datum => datum.getMonth() === 0 && datum.getDate() === 1;
+    const oudjaar = (december && dag >= 27) || isNieuwjaarsdag(vandaag);
+    if (!oudjaar && !(december && dag >= 6)) return;
+
+    const nieuwJaar = vandaag.getFullYear() + (december ? 1 : 0);
 
     const home = document.getElementById('home');
     const versiering = document.createElement('div');
@@ -25,6 +33,17 @@
         <path class="kerst-veter" d="M20 11l8 2M20 16l8 2M19 21l8 3M16 26l7 4M20 9q-9-5-8 1t8-1q-7 5-4 8"/>`;
     const SCHAATS = `<path class="kerst-ijzer" d="M8 51v8M38 51v8M-9 53q1 6 8 6h52"/>${BOVENWERK}<path class="kerst-zool" d="M-2 49h51v3H-1z"/>`;
     const SCHOEN = `${BOVENWERK}<path class="kerst-zool" d="M-2 49h51v10H35l-1-5H0q-3-2-2-5z"/><path class="schoen-rand" d="M-1 50h49"/>`;
+
+    const SCHAATSEN = `<path class="kerst-veter" d="M0 0C-3 25-12 45-15 70M0 0C4 35 12 62 17 92"/>
+        <g transform="translate(-15 70) rotate(-13) translate(-21 -2)">${SCHAATS}</g>
+        <g transform="translate(17 92) rotate(-5) translate(-21 -2)">${SCHAATS}</g>`;
+    const LABEL = `<g class="kerst-label">
+        <path class="kerst-veter" d="M0 0C-5 22-4 40 0 56M0 0C5 20 5 38 0 56"/>
+        <path class="kerst-leer" d="M-15 46h30l15 14v48q0 6-6 6h-48q-6 0-6-6V60z"/>
+        <path class="kerst-stik" d="M-13 51h26l12 11v42q0 5-5 5h-40q-5 0-5-5V62z"/>
+        <circle class="label-oog" cy="57" r="4"/>
+        <text class="label-jaar" y="93" text-anchor="middle">${nieuwJaar}</text>
+    </g>`;
 
     function teken() {
         const breedte = home.clientWidth;
@@ -56,10 +75,8 @@
 
         const haak = punten[smal ? 1 : 3];
         const schaal = smal ? 0.62 : 1;
-        const schaatsen = `<g transform="translate(${haak.x} ${haak.y}) scale(${schaal})">
-            <path class="kerst-veter" d="M0 0C-3 25-12 45-15 70M0 0C4 35 12 62 17 92"/>
-            <g transform="translate(-15 70) rotate(-13) translate(-21 -2)">${SCHAATS}</g>
-            <g transform="translate(17 92) rotate(-5) translate(-21 -2)">${SCHAATS}</g>
+        const hanger = `<g transform="translate(${haak.x} ${haak.y}) scale(${schaal})">
+            ${oudjaar ? LABEL : SCHAATSEN}
             <circle class="kerst-haak" r="2.5"/>
         </g>`;
 
@@ -68,7 +85,7 @@
                 <stop offset="0" stop-color="#ffc766" stop-opacity=".5"/>
                 <stop offset="1" stop-color="#ffb040" stop-opacity="0"/>
             </radialGradient></defs>
-            <path class="kerst-snoer" d="${snoer}"/>${lampjes}${schaatsen}
+            <path class="kerst-snoer" d="${snoer}"/>${lampjes}${hanger}
         </svg>`;
     }
 
@@ -100,19 +117,102 @@
     koord.addEventListener('click', schakel);
     versiering.addEventListener('click', schakel);
 
-    // ── Kerstgroet ──
+    // ── Groet ──
     const groet = document.createElement('p');
     groet.className = 'kerst-groet';
     home.querySelector('h2').after(groet);
 
     function vertaalKerst() {
-        groet.textContent = t('Fijne kerst namens Jane, Koen en Yuki');
+        groet.textContent = t(!oudjaar ? 'Fijne kerst namens Jane, Koen en Yuki'
+            : isNieuwjaarsdag(new Date()) ? 'De beste wensen namens Jane, Koen en Yuki'
+            : 'Een fijne jaarwisseling namens Jane, Koen en Yuki');
         koord.setAttribute('aria-label', t('Lampjes aan of uit'));
     }
     vertaalKerst();
     document.addEventListener('taalwissel', vertaalKerst);
 
-    // ── Dennentakken met schoenmakersspullen ──
+    // ── Aftellen op oudjaarsdag, confetti op nieuwjaarsdag ──
+    const weinigBeweging = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Snippers leer en garen, één keer naar beneden
+    function confetti() {
+        const doek = document.createElement('canvas');
+        doek.className = 'kerst-confetti';
+        doek.setAttribute('aria-hidden', 'true');
+        document.body.append(doek);
+        const b = window.innerWidth, h = window.innerHeight, dichtheid = window.devicePixelRatio;
+        doek.width = b * dichtheid;
+        doek.height = h * dichtheid;
+        const pen = doek.getContext('2d');
+        pen.scale(dichtheid, dichtheid);
+        const r = (van, tot) => van + Math.random() * (tot - van);
+        const snippers = Array.from({ length: Math.min(170, b / 5) }, (_, i) => ({
+            x: r(0, b), y: r(-h * 0.9, -20), val: r(130, 230), zwaai: r(14, 38), fase: r(0, 6), draai: r(1.5, 5),
+            lang: r(7, 13), breed: r(4, 8), garen: i % 5 === 0, kleur: LEERKLEUREN[i % LEERKLEUREN.length],
+        }));
+        const begin = performance.now();
+
+        requestAnimationFrame(function beeld(nu) {
+            const tijd = (nu - begin) / 1000;
+            let bezig = false;
+            pen.clearRect(0, 0, b, h);
+            snippers.forEach(p => {
+                const y = p.y + p.val * tijd;
+                if (y > h + 20) return;
+                bezig = true;
+                pen.save();
+                pen.translate(p.x + p.zwaai * Math.sin(tijd * 2 + p.fase), y);
+                pen.rotate(p.fase + p.draai * tijd);
+                if (p.garen) {
+                    pen.strokeStyle = p.kleur;
+                    pen.lineWidth = 1.8;
+                    pen.beginPath();
+                    pen.moveTo(-9, 0);
+                    pen.bezierCurveTo(-4, -9, 3, 9, 9, -1);
+                    pen.stroke();
+                } else {
+                    pen.scale(1, Math.cos(tijd * p.draai + p.fase));
+                    pen.fillStyle = p.kleur;
+                    pen.fillRect(-p.lang / 2, -p.breed / 2, p.lang, p.breed);
+                }
+                pen.restore();
+            });
+            if (bezig) requestAnimationFrame(beeld);
+            else doek.remove();
+        });
+    }
+
+    const LEERKLEUREN = ['#a3302a', '#c8913a', '#1f6f78', '#9a6334', '#e6d8b8'];
+
+    if (oudjaar) {
+        const klok = document.createElement('p');
+        klok.className = 'kerst-klok';
+        groet.after(klok);
+        let gevierd = false;
+
+        const tik = () => {
+            const nu = new Date();
+            const oudjaarsdag = nu.getMonth() === 11 && nu.getDate() === 31;
+            klok.hidden = !oudjaarsdag && !isNieuwjaarsdag(nu);
+            if (oudjaarsdag) {
+                const over = Math.ceil((new Date(nieuwJaar, 0, 1) - nu) / 1000);
+                const tijd = [over / 3600, over / 60 % 60, over % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':');
+                klok.textContent = t('Nog {tijd} tot {jaar}', { tijd, jaar: nieuwJaar });
+            } else if (isNieuwjaarsdag(nu)) {
+                klok.textContent = t('Gelukkig {jaar}!', { jaar: nieuwJaar });
+                if (!gevierd) {
+                    gevierd = true;
+                    vertaalKerst();
+                    if (!weinigBeweging) confetti();
+                }
+            }
+        };
+        tik();
+        setInterval(tik, 1000);
+        document.addEventListener('taalwissel', tik);
+    }
+
+    // ── Dennentakken met schoenmakersspullen, met oud en nieuw slingers van veters en leer ──
     const SPULLEN = {
         hamer: '<path d="M0-1v19" stroke="#c99a5b" stroke-width="3" stroke-linecap="round"/><path d="M-9-5q5-3 10-2h6v6H1Q-4-1-9-5z" fill="#b4b8b8"/>',
         sleutel: '<g fill="none" stroke="#d9a441" stroke-width="2.4"><circle cy="-2" r="4.5"/><path d="M0 3v15M0 12h5M0 17h4"/></g>',
@@ -139,6 +239,10 @@
         return lagen.map((d, i) => `<path class="kerst-naald kerst-naald--${i}" d="${d}"/>`).join('');
     }
 
+    const wimpel = (x, y, draai, nr) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${draai.toFixed(1)})">
+        <path d="M-8-1H8L0 18z" fill="${LEERKLEUREN[nr % 4]}"/><path class="wimpel-stik" d="M-5 1.5H5L0 13.5z"/></g>`.replace(/\n\s*/g, '');
+    const strik = (x, y) => `<path class="kerst-veter" d="M${x} ${y}c-9-9-14-1 0 0 14-1 9-9 0 0l-5 9M${x} ${y}l5 9"/>`;
+
     const foto = home.querySelector('.hero-photo');
     const krans = document.createElement('div');
     krans.className = 'kerst-krans';
@@ -147,19 +251,27 @@
         const hoek = (van + (tot - van) * s) * Math.PI / 180;
         return [100 + 72 * Math.cos(hoek), 100 + 72 * Math.sin(hoek)];
     };
-    krans.append(foto, svgLaag('kerst-krans__tak', `<svg viewBox="0 0 200 200">
-        ${tak(boog(105, 232), 190, 17, 7)}${tak(boog(105, 15), 130, 16, 11)}
+    const KRANS = `        ${tak(boog(105, 232), 190, 17, 7)}${tak(boog(105, 15), 130, 16, 11)}
         ${bes(88, 173)}${bes(96, 178)}${bes(35, 135)}${bes(160, 140)}
-        ${hang('hamer', 62, 157, 1.1, 28)}${hang('garen', 117, 166, 0.95, -12)}${hang('sleutel', 30, 104, 1, 12)}
-    </svg>`));
+        ${hang('hamer', 62, 157, 1.1, 28)}${hang('garen', 117, 166, 0.95, -12)}${hang('sleutel', 30, 104, 1, 12)}`;
+    // Van links naar rechts onder de foto langs; de vlaggetjes wijzen van de foto af
+    const FOTOSLINGER = `<path class="kerst-veter" d="M28.5 81A74 74 0 1 0 171.5 81"/>
+        ${[180, 157, 134, 112, 90, 68, 46, 23, 0].map((hoek, i) => {
+            const rad = hoek * Math.PI / 180;
+            return wimpel(100 + 74 * Math.cos(rad), 100 + 74 * Math.sin(rad), hoek - 90, i);
+        }).join('')}${strik(28.5, 81)}${strik(171.5, 81)}`;
+    krans.append(foto, svgLaag('kerst-krans__tak', `<svg viewBox="0 0 200 200">${oudjaar ? FOTOSLINGER : KRANS}</svg>`));
 
     [['#OverOns h1', 'leest'], ['#faq h2', 'sleutel'], ['#contact h1', 'garen']].forEach(([kop, ding], i) => {
         const links = s => [112 - 88 * s, 16 + 13 * Math.sin(s * 2.4)];
         const rechts = s => [108 + 88 * s, 16 + 13 * Math.sin(s * 2.4)];
-        document.querySelector(kop).before(svgLaag('kerst-tak', `<svg viewBox="0 0 220 62">
+        const kopslinger = `<path class="kerst-veter" d="M14 10Q110 46 206 10"/>
+            ${[0.08, 0.22, 0.36, 0.5, 0.64, 0.78, 0.92].map((s, nr) =>
+                wimpel(14 + 192 * s, 10 + 72 * s * (1 - s), (1 - 2 * s) * 20, nr + i)).join('')}${strik(14, 10)}${strik(206, 10)}`;
+        document.querySelector(kop).before(svgLaag('kerst-tak', `<svg viewBox="0 0 220 62">${oudjaar ? kopslinger : `
             ${tak(links, 120, 15, 21 + i)}${tak(rechts, 120, 15, 41 + i)}
             <path class="kerst-veter" d="M110 16v14"/>${hang(ding, 110, 36, 1.15)}
-            ${bes(102, 18)}${bes(118, 17)}${bes(110, 12)}
+            ${bes(102, 18)}${bes(118, 17)}${bes(110, 12)}`}
         </svg>`));
     });
 
@@ -270,16 +382,33 @@
     new IntersectionObserver(([zicht]) => stoep.classList.toggle('kerst-stoep--gezien', zicht.isIntersecting), { threshold: 0.6 })
         .observe(contact);
 
-    // ── Yuki Express ──
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // ── Yuki: in de slee, en met oud en nieuw achter de oliebollenkraam ──
+    if (weinigBeweging) return;
 
-    // De slee neemt het tot en met de kerst over van de gewone hond-mascotte
+    // Neemt het zolang over van de gewone hond-mascotte
     document.getElementById('hond-mascotte').hidden = true;
 
     const slee = document.createElement('div');
     slee.className = 'slee';
     slee.setAttribute('aria-hidden', 'true');
-    slee.innerHTML = `<svg viewBox="0 0 300 215">
+    const HOND = '<image href="hond.webp" x="22" y="-128" width="277" height="415.5"/>';
+    const BRIL = `
+        <g class="slee-bril"><g transform="translate(162 27) scale(.86) translate(-162 -27)">
+            <path class="bril-band bril-band--l" d="M142 22l-8-2v7l8 5z"/>
+            <path class="bril-band bril-band--r" d="M182 22l8-2v7l-8 5z"/>
+            <path class="bril-leer" fill-rule="evenodd" d="M149 16c7-1 10 2 13 5 3-3 6-6 13-5 7 0 11 4 11 11s-5 11-11 11-9-3-13-8c-4 5-7 8-13 8s-11-4-11-11 4-11 11-11zM141 27a8.5 8 0 0 0 17 0 8.5 8 0 0 0-17 0zM166 26.5a8.5 8 0 0 0 17 0 8.5 8 0 0 0-17 0z"/>
+            <ellipse class="bril-glas" cx="149.5" cy="27" rx="8.5" ry="8"/>
+            <ellipse class="bril-glas" cx="174.5" cy="26.5" rx="8.5" ry="8"/>
+            <path class="bril-glans" d="M144.5 26q1-4 5-5M169.5 25.5q1-4 5-5"/>
+        </g></g>`;
+    const SJAAL = `
+        <path class="slee-sjaal--punt"/>
+        <path class="slee-streep"/>
+        <path class="slee-franje"/>
+        <path class="slee-sjaal" d="M135 67q22 10 44-1 4 9 0 19-22 11-44 0-4-9 0-18z"/>
+        <path class="slee-plooi" d="M135 74q22 10 45-1M137 81q21 8 41-1"/>
+        <path class="slee-sjaal slee-knoop" d="M137 76q8-3 13 2 2 8-3 12-9 1-12-4-1-6 2-10z"/>`;
+    const SLEE = `<svg viewBox="0 0 300 215">
         <defs><clipPath id="slee-bak"><path d="M0-60h300v225H0z"/></clipPath></defs>
         <g class="slee-sneeuw">
             <circle cx="34" cy="203" r="5"/><circle cx="26" cy="206" r="3.5"/>
@@ -293,21 +422,7 @@
                     <path class="kerst-veter" d="M222 84v50M202 102h40M222 84c-12-13-17-2 0 0 12-13 17-2 0 0"/>
                 </g>
                 <g class="slee-yuki">
-                    <image href="hond.webp" x="22" y="-128" width="277" height="415.5"/>
-                    <g class="slee-bril"><g transform="translate(162 27) scale(.86) translate(-162 -27)">
-                        <path class="bril-band bril-band--l" d="M142 22l-8-2v7l8 5z"/>
-                        <path class="bril-band bril-band--r" d="M182 22l8-2v7l-8 5z"/>
-                        <path class="bril-leer" fill-rule="evenodd" d="M149 16c7-1 10 2 13 5 3-3 6-6 13-5 7 0 11 4 11 11s-5 11-11 11-9-3-13-8c-4 5-7 8-13 8s-11-4-11-11 4-11 11-11zM141 27a8.5 8 0 0 0 17 0 8.5 8 0 0 0-17 0zM166 26.5a8.5 8 0 0 0 17 0 8.5 8 0 0 0-17 0z"/>
-                        <ellipse class="bril-glas" cx="149.5" cy="27" rx="8.5" ry="8"/>
-                        <ellipse class="bril-glas" cx="174.5" cy="26.5" rx="8.5" ry="8"/>
-                        <path class="bril-glans" d="M144.5 26q1-4 5-5M169.5 25.5q1-4 5-5"/>
-                    </g></g>
-                    <path class="slee-sjaal--punt"/>
-                    <path class="slee-streep"/>
-                    <path class="slee-franje"/>
-                    <path class="slee-sjaal" d="M135 67q22 10 44-1 4 9 0 19-22 11-44 0-4-9 0-18z"/>
-                    <path class="slee-plooi" d="M135 74q22 10 45-1M137 81q21 8 41-1"/>
-                    <path class="slee-sjaal slee-knoop" d="M137 76q8-3 13 2 2 8-3 12-9 1-12-4-1-6 2-10z"/>
+                    ${HOND}${BRIL}${SJAAL}
                 </g>
             </g>
             <path class="slee-poot" d="M82 170l-8 30M206 170l8 30"/>
@@ -317,11 +432,66 @@
             <text class="slee-naam" x="146" y="151" text-anchor="middle" textLength="138" lengthAdjust="spacingAndGlyphs">Yuki Express</text>
         </g>
     </svg>`;
+
+    const bol = (x, y, r = 9) => `<g transform="translate(${x} ${y}) scale(${r / 9})">
+        <path class="bol-deeg" d="M-9 1c-1-6 3-10 9-10 5-1 10 3 9 9 1 5-3 9-9 9-5 1-9-3-9-8z"/>
+        <path class="bol-krent" d="M-4 3h.1M3 4h.1M5-1h.1"/>
+        <path class="bol-suiker" d="M-7-3c2-5 10-7 14-1-2 2-3 0-5 2s-3-1-5 1-3-1-4-2z"/>
+    </g>`;
+    const wiel = x => `<g transform="translate(${x} 195)"><g class="kraam-wiel">
+        <circle r="18"/><circle r="3"/><path d="M0-18V18M-15.6-9L15.6 9M-15.6 9L15.6-9"/></g></g>`;
+    const KRAAM = `<svg viewBox="0 -72 300 288">
+        <defs><clipPath id="slee-bak"><path d="M0-80h300v225H0z"/></clipPath>
+            <radialGradient id="kraam-licht" cy=".35"><stop offset="0" stop-color="#ffbf62" stop-opacity=".6"/><stop offset="1" stop-color="#5a3010" stop-opacity=".5"/></radialGradient></defs>
+        <g class="slee-sneeuw" transform="translate(22 8)">
+            <circle cx="34" cy="203" r="5"/><circle cx="26" cy="206" r="3.5"/>
+            <circle cx="38" cy="199" r="3"/><circle cx="30" cy="204" r="4"/>
+        </g>
+        ${wiel(88)}${wiel(212)}
+        <g class="slee-wieg">
+            <path d="M52-36h196v160H52z" fill="url(#kraam-licht)"/>
+            <path class="kraam-paal" d="M52-40v164M248-40v164"/>
+            <g clip-path="url(#slee-bak)"><g class="slee-yuki">
+                ${HOND}${SJAAL}
+                <g class="kraam-muts">
+                    <path class="muts-stof" d="M145 13c-12-3-14-19-2-22 2-11 16-13 21-6 7-6 19-2 18 8 11 4 8 18-3 20z"/>
+                    <path class="muts-plooi" d="M152 8c-1-6-3-9-5-11M163 7V-5M173 8c1-6 3-8 5-10"/>
+                    <path class="muts-band" d="M144 9q18 5 36 0l-.5 9q-17 5-35 0z"/>
+                </g>
+                <g class="kraam-suiker">
+                    <circle cx="158" cy="37" r="1.7"/><circle cx="163" cy="35" r="2"/><circle cx="167" cy="38" r="1.6"/>
+                    <circle cx="161" cy="41" r="1.2"/><circle cx="154" cy="43" r="1.3"/><circle cx="171" cy="43" r="1.3"/>
+                </g>
+            </g></g>
+            <g class="kraam-damp">
+                <path d="M213 84q-7-9 0-18t0-18"/><path d="M225 80q-7-9 0-18t0-18"/><path d="M237 84q-7-9 0-18t0-18"/>
+            </g>
+            ${bol(209, 109)}${bol(226, 110)}${bol(241, 109, 8)}${bol(217, 97)}${bol(234, 97)}
+            <path class="kraam-zak" d="M62 88l34-3-8 37H74z"/><path class="kerst-stik" d="M68 98l24-2"/>
+            ${bol(70, 84, 7.5)}${bol(83, 80, 8)}${bol(92, 85, 6.5)}
+            <path class="kraam-hout" d="M46 124h208v56q0 6-6 6H52q-6 0-6-6z"/>
+            <path class="kraam-naad" d="M76 126v59M106 126v59M136 126v59M166 126v59M196 126v59M226 126v59"/>
+            <path class="kraam-blad" d="M38 116h224q3 0 3 4v5q0 3-3 3H38q-3 0-3-3v-5q0-4 3-4z"/>
+            <path class="slee-hout" d="M54 138h192q4 0 4 4v26q0 4-4 4H54q-4 0-4-4v-26q0-4 4-4z"/>
+            <path class="slee-bies" d="M58 142.500h184M58 167.500h184"/>
+            <text class="slee-naam kraam-naam" x="150" y="161" text-anchor="middle" textLength="178" lengthAdjust="spacingAndGlyphs">Yuki’s Oliebollenkraam</text>
+            ${Array.from({ length: 8 }, (_, i) => {
+                const boven = 48 + i * 25.5, onder = 30 + i * 30;
+                return `<path class="kraam-luifel${i % 2 ? ' kraam-luifel--licht' : ''}" d="M${boven}-68h25.500L${onder + 30}-36q0 12-15 12t-15-12z"/>`;
+            }).join('')}
+            ${[45, 75, 105, 135, 165, 195, 225, 255].map(x => `<circle class="kraam-lampje" cx="${x}" cy="-20" r="2.8"/>`).join('')}
+            <g class="kraam-vliegbol">${bol(0, 0, 8)}</g>
+            <g class="kraam-pof"><circle cx="152" cy="44" r="4"/><circle cx="163" cy="36" r="5"/><circle cx="174" cy="44" r="4"/><circle cx="160" cy="52" r="3.5"/><circle cx="169" cy="51" r="3"/></g>
+        </g>
+    </svg>`;
+    slee.classList.toggle('slee--kraam', oudjaar);
+    slee.innerHTML = oudjaar ? KRAAM : SLEE;
     document.body.append(slee);
 
     // De punt van de sjaal is een touwtje van losse punten: zwaartekracht trekt omlaag, rijwind naar achteren
     const SCHAKELS = 9, SCHAKEL = 5.5, KNOOP = { x: 140, y: 83 };
     const [punt, streep, franje] = ['.slee-sjaal--punt', '.slee-streep', '.slee-franje'].map(k => slee.querySelector(k));
+    const wielen = slee.querySelectorAll('.kraam-wiel');
     let touw;
 
     function stapSjaal(wind, tijd) {
@@ -397,29 +567,16 @@
                 stapSjaal(wind, tijd);
             }
             tekenSjaal();
+            // Afgelegde weg gedeeld door de wielstraal (18 van de 300 eenheden breed)
+            const draai = x / (slee.offsetWidth * 18 / 300) * 180 / Math.PI;
+            wielen.forEach(w => w.setAttribute('transform', `rotate(${draai.toFixed(1)})`));
             requestAnimationFrame(beeld);
         });
     }
 
     const RIT = 9500, OM_DE = 40000;
 
-    function rijd() {
-        const breedte = slee.offsetWidth;
-        const einde = window.innerWidth + 1.2 * breedte;
-        // Op een breed scherm naast de knoppen stoppen, niet ervoor
-        const stop = (window.innerWidth - breedte) * (window.innerWidth > 800 ? 0.86 : 0.62);
-        const op = (x, hoek) => `translateX(${x}px) rotate(${hoek}deg)`;
-
-        // Aanglijden, remmen, even staan (Yuki springt op), een aanloopje en ervandoor
-        const rit = slee.animate([
-            { transform: op(-1.2 * breedte, 0), easing: 'cubic-bezier(.2,.6,.35,1)' },
-            { transform: op(stop, 0), offset: 0.48, easing: 'ease-out' },
-            { transform: op(stop + 5, 2.5), offset: 0.52, easing: 'ease-in-out' },
-            { transform: op(stop, 0), offset: 0.56 },
-            { transform: op(stop, 0), offset: 0.72, easing: 'ease-in-out' },
-            { transform: op(stop - 22, -3), offset: 0.79, easing: 'cubic-bezier(.55,0,.8,.5)' },
-            { transform: op(einde, -4) },
-        ], RIT);
+    function springEnKijk() {
         slee.querySelector('.slee-yuki').animate([
             { transform: 'none', offset: 0 },
             { transform: 'none', offset: 0.1, easing: 'cubic-bezier(.2,.7,.4,1)' },
@@ -442,6 +599,55 @@
         schuif('.slee-bril', 'translateY(-10.5px) scaleY(0.74)');
         schuif('.bril-band--l', 'rotate(-58deg)');
         schuif('.bril-band--r', 'rotate(58deg)');
+    }
+
+    // Een oliebol wipt van de stapel, Yuki hapt hem uit de lucht en houdt er poedersuiker aan over
+    function hap() {
+        const START = 5500, VLUCHT = 900;
+        const van = { x: 226, y: 92 }, naar = { x: 164, y: 42 };
+        const baan = Array.from({ length: 19 }, (_, i) => {
+            const s = i / 18;
+            const x = van.x + (naar.x - van.x) * s, y = van.y + (naar.y - van.y) * s - 4 * 34 * s * (1 - s);
+            return { transform: `translate(${x}px, ${y}px) rotate(${-300 * s}deg) scale(${s > 0.9 ? 0.75 : 1})`, opacity: 1 };
+        });
+        slee.querySelector('.kraam-vliegbol').animate(baan, { duration: VLUCHT, delay: START });
+        slee.querySelector('.slee-yuki').animate([
+            { transform: 'none', offset: 0, easing: 'ease-in-out' },
+            { transform: 'translateY(3px)', offset: 0.28, easing: 'cubic-bezier(.2,.7,.4,1)' },
+            { transform: 'translateY(-9px) rotate(1deg)', offset: 0.44, easing: 'ease-in' },
+            { transform: 'translateY(2px)', offset: 0.6, easing: 'ease-in-out' },
+            { transform: 'translateY(-2px)', offset: 0.7, easing: 'ease-in-out' },
+            { transform: 'translateY(1px)', offset: 0.8, easing: 'ease-in-out' },
+            { transform: 'translateY(-1px)', offset: 0.9, easing: 'ease-in-out' },
+            { transform: 'none', offset: 1 },
+        ], { duration: 2000, delay: START });
+        slee.querySelector('.kraam-pof').animate([
+            { transform: 'scale(0.4)', opacity: 0.95 },
+            { transform: 'scale(2)', opacity: 0 },
+        ], { duration: 650, delay: START + VLUCHT - 40, easing: 'ease-out' });
+        slee.querySelector('.kraam-suiker').animate([{ opacity: 1 }, { opacity: 1 }],
+            { duration: RIT - START - VLUCHT, delay: START + VLUCHT });
+    }
+
+    function rijd() {
+        const breedte = slee.offsetWidth;
+        const einde = window.innerWidth + 1.2 * breedte;
+        // Op een breed scherm naast de knoppen stoppen, niet ervoor
+        const stop = (window.innerWidth - breedte) * (window.innerWidth > 800 ? 0.86 : 0.62);
+        const op = (x, hoek) => `translateX(${x}px) rotate(${hoek}deg)`;
+
+        // Aanrijden, remmen, even staan, een aanloopje en ervandoor
+        const rit = slee.animate([
+            { transform: op(-1.2 * breedte, 0), easing: 'cubic-bezier(.2,.6,.35,1)' },
+            { transform: op(stop, 0), offset: 0.48, easing: 'ease-out' },
+            { transform: op(stop + 5, 2.5), offset: 0.52, easing: 'ease-in-out' },
+            { transform: op(stop, 0), offset: 0.56 },
+            { transform: op(stop, 0), offset: 0.72, easing: 'ease-in-out' },
+            { transform: op(stop - 22, -3), offset: 0.79, easing: 'cubic-bezier(.55,0,.8,.5)' },
+            { transform: op(einde, -4) },
+        ], RIT);
+        if (oudjaar) hap();
+        else springEnKijk();
         slee.querySelector('.slee-sneeuw').animate([
             { opacity: 1, offset: 0 }, { opacity: 1, offset: 0.36 }, { opacity: 0, offset: 0.46 },
             { opacity: 0, offset: 0.79 }, { opacity: 1, offset: 0.82 }, { opacity: 1, offset: 1 },

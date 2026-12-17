@@ -392,17 +392,16 @@
             6: { open: 10, sluit: 17 },   // Za
         };
 
-        // Feestdagen gaan voor op het weekrooster (jaar-maand-dag, zonder voorloopnullen)
+        // Feestdagen gaan voor op het weekrooster (maand-dag, zonder voorloopnullen)
+        const elkJaarDicht = ['12-25', '12-26', '1-1'];
         const afwijkendeTijden = {
             '2026-12-24': { open: 10, sluit: 16 },
-            '2026-12-25': null,
-            '2026-12-26': null,
-            '2027-1-1': null,
         };
 
         function tijdenOp(datum) {
-            const sleutel = `${datum.getFullYear()}-${datum.getMonth() + 1}-${datum.getDate()}`;
-            return sleutel in afwijkendeTijden ? afwijkendeTijden[sleutel] : openingstijden[datum.getDay()];
+            const maandDag = `${datum.getMonth() + 1}-${datum.getDate()}`;
+            if (elkJaarDicht.includes(maandDag)) return null;
+            return afwijkendeTijden[`${datum.getFullYear()}-${maandDag}`] ?? openingstijden[datum.getDay()];
         }
 
         function updateStatus() {
@@ -461,8 +460,9 @@
             const vandaag = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate());
 
             const kerstavond    = new Date(2026, 11, 24);
-            const tweedeKerst   = new Date(2026, 11, 26);
-            const nieuwjaarsdag = new Date(2027, 0, 1);
+            // Elk jaar vanaf 6 december, tegelijk met de kerstversiering
+            const december      = nu.getMonth() === 11 && nu.getDate() >= 6;
+            const nieuwjaarsdag = nu.getMonth() === 0 && nu.getDate() === 1;
 
             const el = document.getElementById('speciale-mededeling');
             let berichten = [];
@@ -470,10 +470,10 @@
             if (vandaag <= kerstavond) {
                 berichten.push({ icoon: '🔔', tekst: 'Op donderdag 24 december zijn wij open <strong>tot 16:00</strong>.' });
             }
-            if (vandaag <= tweedeKerst) {
+            if (december && nu.getDate() <= 26) {
                 berichten.push({ icoon: '🔔', tekst: 'Op eerste en tweede kerstdag (25 en 26 december) zijn wij <strong>gesloten</strong>.' });
             }
-            if (vandaag <= nieuwjaarsdag) {
+            if (december || nieuwjaarsdag) {
                 berichten.push({ icoon: '🔔', tekst: 'Op nieuwjaarsdag (1 januari) zijn wij <strong>gesloten</strong>.' });
             }
 
