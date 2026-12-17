@@ -66,12 +66,18 @@
                 <li><a href="#OverOns">Over ons</a></li>
                 <li><a href="#faq">FAQ</a></li>
                 <li><a href="#contact">Contact</a></li>
+                <li class="taalkeuze">
+                    <button lang="nl" aria-label="Nederlands">NL</button>
+                    <button lang="en" aria-label="English">EN</button>
+                    <button lang="de" aria-label="Deutsch">DE</button>
+                    <button lang="pl" aria-label="Polski">PL</button>
+                </li>
             </ul>
         </nav>
         <div id="menu-overlay"></div>
 
         <section id="home" data-animate>
-            <img src="JaneMetHamer.png" alt="Jane van schoenmakerij de Leest" class="hero-photo">
+            <img src="JaneMetHamer.webp" alt="Jane van schoenmakerij de Leest" class="hero-photo">
             <h1>Welkom bij schoenmakerij de Leest</h1>
             <span id="status-badge" class="status-badge"></span>
             <a href="https://www.google.com/maps/search/?api=1&query=Nieuwstraat+26A,+4811+WV+Breda" target="_blank" rel="noopener" class="adres-link">
@@ -305,9 +311,10 @@
 
     <!-- Hond mascotte -->
     <div id="hond-mascotte" aria-hidden="true">
-        <img src="hond.png" alt="">
+        <img src="hond.webp" alt="">
     </div>
 
+    <script src="talen.js"></script>
     <script>
         // ── Mobiel menu ──
         const toggle = document.querySelector('.nav-toggle');
@@ -326,6 +333,37 @@
             scrollContainer.style.overflow = '';
         }
 
+        // Eigen animatie, want de snelheid van behavior: 'smooth' is niet in te stellen
+        const scrollDuur = afstand => Math.min(520 + afstand * 0.18, 1250);
+        let scrollFrame;
+
+        function stopScroll() {
+            cancelAnimationFrame(scrollFrame);
+            scrollContainer.style.scrollBehavior = '';
+            scrollContainer.style.scrollSnapType = '';
+        }
+
+        function scrollNaar(doelTop) {
+            stopScroll();
+            const start = scrollContainer.scrollTop;
+            const begin = performance.now();
+            const duur = scrollDuur(Math.abs(doelTop - start));
+            // Anders trekt scroll-snap elke tussenstap terug naar een sectie
+            scrollContainer.style.scrollBehavior = 'auto';
+            scrollContainer.style.scrollSnapType = 'none';
+
+            function stap(nu) {
+                const t = Math.min(Math.max((nu - begin) / duur, 0), 1);
+                scrollContainer.scrollTop = start + (doelTop - start) * (1 - Math.cos(Math.PI * t)) / 2;
+                if (t < 1) scrollFrame = requestAnimationFrame(stap);
+                else stopScroll();
+            }
+            scrollFrame = requestAnimationFrame(stap);
+        }
+
+        // Wie zelf scrolt, krijgt meteen de controle terug
+        ['wheel', 'touchstart'].forEach(e => scrollContainer.addEventListener(e, stopScroll, { passive: true }));
+
         toggle.addEventListener('click', () => links.classList.contains('open') ? menuSluit() : menuOpen());
         overlay.addEventListener('click', menuSluit);
 
@@ -334,7 +372,7 @@
             const doel = document.querySelector(a.getAttribute('href'));
             if (doel) {
                 e.preventDefault();
-                scrollContainer.scrollTo({ top: doel.offsetTop, behavior: 'smooth' });
+                scrollNaar(doel.offsetTop - scrollContainer.offsetTop);
             }
         }));
 
@@ -349,11 +387,24 @@
             6: { open: 10, sluit: 17 },   // Za
         };
 
+        // Feestdagen gaan voor op het weekrooster (jaar-maand-dag, zonder voorloopnullen)
+        const afwijkendeTijden = {
+            '2026-12-24': { open: 10, sluit: 16 },
+            '2026-12-25': null,
+            '2026-12-26': null,
+            '2027-1-1': null,
+        };
+
+        function tijdenOp(datum) {
+            const sleutel = `${datum.getFullYear()}-${datum.getMonth() + 1}-${datum.getDate()}`;
+            return sleutel in afwijkendeTijden ? afwijkendeTijden[sleutel] : openingstijden[datum.getDay()];
+        }
+
         function updateStatus() {
             const nu = new Date();
             const dag = nu.getDay();
             const uur = nu.getHours() + nu.getMinutes() / 60;
-            const tijden = openingstijden[dag];
+            const tijden = tijdenOp(nu);
             const isOpen = tijden && uur >= tijden.open && uur < tijden.sluit;
 
             const badge = document.getElementById('status-badge');
@@ -361,30 +412,32 @@
             const sluitBinnenkort = isOpen && (tijden.sluit - uur) <= 1;
             if (sluitBinnenkort) {
                 const minutenOver = Math.round((tijden.sluit - uur) * 60);
-                badge.textContent = `Sluit binnenkort · over ${minutenOver} min`;
+                badge.textContent = t('Sluit binnenkort · over {min} min', { min: minutenOver });
                 badge.className = 'status-badge sluit-binnenkort';
             } else if (isOpen) {
-                badge.textContent = `Nu open · sluit vandaag om ${tijden.sluit}:00`;
+                badge.textContent = t('Nu open · sluit vandaag om {tijd}', { tijd: `${tijden.sluit}:00` });
                 badge.className = 'status-badge open';
             } else {
                 // Zoek de eerstvolgende keer dat de winkel open is
-                let volgende = null;
+                let volgende = t('Nu gesloten');
                 if (tijden && uur < tijden.open) {
                     // Vandaag gaat de winkel nog open
-                    volgende = `vandaag om ${tijden.open}:00`;
+                    volgende = t('Nu gesloten · open vandaag om {tijd}', { tijd: `${tijden.open}:00` });
                 } else {
                     for (let i = 1; i <= 7; i++) {
-                        const volgendeDag = (dag + i) % 7;
-                        if (openingstijden[volgendeDag]) {
+                        const volgendeDag = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() + i);
+                        const volgendeTijden = tijdenOp(volgendeDag);
+                        if (volgendeTijden) {
                             const dagNamen = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+                            const tijd = `${volgendeTijden.open}:00`;
                             volgende = i === 1
-                                ? `morgen om ${openingstijden[volgendeDag].open}:00`
-                                : `${dagNamen[volgendeDag]} om ${openingstijden[volgendeDag].open}:00`;
+                                ? t('Nu gesloten · open morgen om {tijd}', { tijd })
+                                : t('Nu gesloten · open {dag} om {tijd}', { dag: t(dagNamen[volgendeDag.getDay()]), tijd });
                             break;
                         }
                     }
                 }
-                badge.textContent = volgende ? `Nu gesloten · open ${volgende}` : 'Nu gesloten';
+                badge.textContent = volgende;
                 badge.className = 'status-badge gesloten';
             }
 
@@ -402,13 +455,21 @@
             const nu = new Date();
             const vandaag = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate());
 
-            const hemelvaart   = new Date(2026, 4, 14);  // 14 mei 2026
+            const kerstavond    = new Date(2026, 11, 24);
+            const tweedeKerst   = new Date(2026, 11, 26);
+            const nieuwjaarsdag = new Date(2027, 0, 1);
 
             const el = document.getElementById('speciale-mededeling');
             let berichten = [];
 
-            if (vandaag <= hemelvaart) {
-                berichten.push({ icoon: '🔔', tekst: 'Op Hemelvaart (14 mei) zijn wij <strong>gewoon geopend</strong>.' });
+            if (vandaag <= kerstavond) {
+                berichten.push({ icoon: '🔔', tekst: 'Op donderdag 24 december zijn wij open <strong>tot 16:00</strong>.' });
+            }
+            if (vandaag <= tweedeKerst) {
+                berichten.push({ icoon: '🔔', tekst: 'Op eerste en tweede kerstdag (25 en 26 december) zijn wij <strong>gesloten</strong>.' });
+            }
+            if (vandaag <= nieuwjaarsdag) {
+                berichten.push({ icoon: '🔔', tekst: 'Op nieuwjaarsdag (1 januari) zijn wij <strong>gesloten</strong>.' });
             }
 
             if (berichten.length === 0) {
@@ -417,11 +478,16 @@
             }
 
             el.innerHTML = berichten.map(b =>
-                `<div class="mededeling"><span class="mededeling-icoon">${b.icoon}</span><span>${b.tekst}</span></div>`
+                `<div class="mededeling"><span class="mededeling-icoon">${b.icoon}</span><span>${t(b.tekst)}</span></div>`
             ).join('');
         }
 
         updateMededeling();
+
+        document.addEventListener('taalwissel', () => {
+            updateStatus();
+            updateMededeling();
+        });
 
         // ── Scroll-animaties + actieve nav ──
         const container = document.querySelector('.container');
@@ -458,7 +524,7 @@
         });
 
         terugKnop.addEventListener('click', () => {
-            container.scrollTo({ top: 0, behavior: 'smooth' });
+            scrollNaar(0);
         });
 
         // ── Bel popup ──
@@ -483,7 +549,6 @@
             'Zijn de schoenen al een tijdje niet gedragen of vuil?',
         ];
 
-        const waModal = 'https://wa.me/31765140847?text=Hallo%2C%20ik%20heb%20een%20vraag%20over%20mijn%20schoenen!';
         const modal     = document.getElementById('quiz-modal');
         const inhoud    = document.getElementById('quiz-inhoud');
         const openKnop  = document.getElementById('quiz-open');
@@ -491,27 +556,28 @@
 
         function toonVraag(index) {
             inhoud.innerHTML = `
-                <p class="quiz-stap">Vraag ${index + 1} van ${vragen.length}</p>
+                <p class="quiz-stap">${t('Vraag {nr} van {totaal}', { nr: index + 1, totaal: vragen.length })}</p>
                 <div class="quiz-voortgang"><div class="quiz-voortgang-balk" style="width:${(index / vragen.length) * 100}%"></div></div>
-                <p class="quiz-vraag">${vragen[index]}</p>
+                <p class="quiz-vraag">${t(vragen[index])}</p>
                 <div class="quiz-knoppen">
-                    <button class="quiz-antwoord" onclick="quizAntwoord(${index})">Ja</button>
-                    <button class="quiz-antwoord quiz-antwoord--nee" onclick="quizAntwoord(${index})">Nee</button>
+                    <button class="quiz-antwoord" onclick="quizAntwoord(${index})">${t('Ja')}</button>
+                    <button class="quiz-antwoord quiz-antwoord--nee" onclick="quizAntwoord(${index})">${t('Nee')}</button>
                 </div>`;
         }
 
         function toonResultaat() {
+            const waModal = `https://wa.me/31765140847?text=${encodeURIComponent(t('Hallo, ik heb een vraag over mijn schoenen!'))}`;
             inhoud.innerHTML = `
                 <div class="quiz-voortgang"><div class="quiz-voortgang-balk" style="width:100%"></div></div>
                 <div class="quiz-resultaat">
                     <span class="quiz-emoji">🛠️</span>
-                    <h3>Stuur voor de zekerheid een berichtje!</h3>
-                    <p>Wij kijken graag met u mee. De meeste schoenen zijn prima te repareren — beschrijf kort wat er aan de hand is en we geven snel antwoord. Of kom gewoon even langs, dan kijken we ter plekke mee!</p>
+                    <h3>${t('Stuur voor de zekerheid een berichtje!')}</h3>
+                    <p>${t('Wij kijken graag met u mee. De meeste schoenen zijn prima te repareren — beschrijf kort wat er aan de hand is en we geven snel antwoord. Of kom gewoon even langs, dan kijken we ter plekke mee!')}</p>
                     <a href="${waModal}" target="_blank" rel="noopener" class="whatsapp-knop" style="margin-top:1rem;">
                         <svg viewBox="0 0 24 24" fill="currentColor" width="1.1em" height="1.1em"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.553 4.122 1.523 5.854L.057 23.882a.5.5 0 0 0 .611.61l6.101-1.457A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.808 9.808 0 0 1-5.003-1.369l-.36-.214-3.717.888.916-3.618-.235-.373A9.818 9.818 0 0 1 2.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/></svg>
-                        Stuur een berichtje via WhatsApp
+                        ${t('Stuur een berichtje via WhatsApp')}
                     </a>
-                    <button class="quiz-opnieuw" onclick="quizStart()">Opnieuw</button>
+                    <button class="quiz-opnieuw" onclick="quizStart()">${t('Opnieuw')}</button>
                 </div>`;
         }
 
@@ -586,5 +652,6 @@
             });
         });
     </script>
+    <script src="kerst.js"></script>
 </body>
 </html>

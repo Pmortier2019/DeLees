@@ -1295,3 +1295,80 @@ tr.vandaag td {
     right: 1rem;
   }
 }
+
+/* ── Kerst (zie kerst.js) ── */
+
+#home {
+  position: relative;
+}
+
+.kerst {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.kerst svg         { display: block; }
+.kerst-snoer       { fill: none; stroke: #0c0f08; stroke-width: 2; }
+.kerst-fitting     { fill: #1b2415; }
+.kerst-glas        { fill: #ffe0a3; }
+.kerst-haak        { fill: #8c7a5c; }
+.kerst-leer        { fill: #7b4a24; }
+.kerst-zool        { fill: #2a180a; }
+.kerst-stik        { fill: none; stroke: #b98349; stroke-width: 1; stroke-dasharray: 2.5 2; }
+.kerst-veter       { fill: none; stroke: #e6d8b8; stroke-width: 1.4; stroke-linecap: round; }
+.kerst-ijzer       { fill: none; stroke: #a9adad; stroke-width: 2.6; stroke-linecap: round; }
+
+.kerst-lamp--flikkert {
+  animation: kerst-flikker 5s ease-in-out infinite;
+}
+
+@keyframes kerst-flikker {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kerst-lamp--flikkert { animation: none; }
+}
+
+/* ── Taalkeuze ── */
+
+.taalkeuze {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+}
+
+.taalkeuze button {
+  padding: 0.25em 0.4em;
+  background: none;
+  border: none;
+  color: var(--kleur-tekst);
+  font: inherit;
+  font-size: 0.8rem;
+  opacity: 0.65;
+  cursor: pointer;
+}
+
+.taalkeuze button:hover,
+.taalkeuze button[aria-pressed="true"] {
+  color: var(--kleur-accent);
+  opacity: 1;
+}
+
+.taalkeuze button[aria-pressed="true"] {
+  font-weight: bold;
+}
+
+@media only screen and (min-width: 801px) and (max-width: 1150px) {
+  .navbar ul li        { padding: 0 0.6em; }
+  .navbar ul li a      { font-size: 0.8rem; letter-spacing: 0; }
+}
+
+@media only screen and (max-width: 800px) {
+  .taalkeuze button    { padding: 0.5em 0.6em; font-size: 1rem; }
+}
